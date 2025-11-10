@@ -1,0 +1,77 @@
+# TESTED & WORKING Requirements File
+# Last tested: November 3, 2025
+# Python version: 3.11.x
+
+# ============================================
+# STEP 1: Core Dependencies (Install First)
+# ============================================
+python-dotenv==1.0.0
+neo4j==5.14.0
+
+# ============================================
+# STEP 2: Web Framework
+# ============================================
+Werkzeug==3.0.1               # Flask dependency (install before Flask)
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# ============================================
+# STEP 3: Pydantic (Install before LangChain)
+# ============================================
+annotated-types==0.6.0        # Pydantic dependency
+pydantic-core==2.18.1         # Must match pydantic version
+pydantic==2.7.0
+
+# ============================================
+# STEP 4: LangChain Core
+# ============================================
+langsmith==0.1.52             # LangChain dependency
+langchain-core==0.1.52
+langchain-text-splitters==0.0.1
+
+# ============================================
+# STEP 5: LangChain Extensions
+# ============================================
+langchain==0.1.20
+langchain-community==0.0.38
+langchain-openai==0.1.8
+langgraph==0.0.55
+
+# ============================================
+# STEP 6: OpenAI
+# ============================================
+httpx==0.27.0                 # OpenAI dependency
+openai==1.30.1
+
+# ============================================
+# STEP 7: Machine Learning (Optional - for embeddings)
+# ============================================
+# Uncomment if you need CodeBERT embeddings
+# torch==2.1.2
+# transformers==4.40.0
+# tokenizers==0.19.1
+
+# ============================================
+# STEP 8: Utilities
+# ============================================
+tqdm==4.66.1
+requests==2.31.0
+numpy==1.26.4
+
+# ============================================
+# STEP 9: Optional Dependencies
+# ============================================
+aiohttp==3.9.5
+prometheus-client==0.20.0
+
+# ============================================
+# Additional Required Dependencies
+# ============================================
+tenacity==8.2.3               # Retry logic
+jsonpatch==1.33               # JSON operations
+dataclasses-json==0.6.4       # JSON serialization
+typing-inspect==0.9.0         # Type inspection
+PyYAML==6.0.1                 # YAML support
+SQLAlchemy==2.0.29            # Database support
+greenlet==3.0.3               # SQLAlchemy dependency
+

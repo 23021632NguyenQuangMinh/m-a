@@ -1,0 +1,83 @@
+{
+  "success": true,
+  "function_exists": true,
+  "function_signature": "void updatePose(Pose)",
+  "context": {
+    "exists": true,
+    "function_signature": "void updatePose(Pose)",
+    "function_code": "void updatePose(Pose pose) {\r\n  float scaledAccel, scaledBrakes;\r\n\r\n  switch (mode) {\r\n    case EmulationMode::Xbox:\r\n      break;\r\n    case EmulationMode::PC:\r\n      // steering, accelerator, and brakes\r\n      joystick->setXAxis(pose.steering);\r\n      joystick->setYAxis(ACCEL_MAX - pose.accelerator);\r\n      joystick->setZAxis(pose.brakes);\r\n\r\n      // gear\r\n      uint8_t button = buttonForGear(pose.gear);\r\n      if (pose.gear != lastGear) {\r\n        joystick->releaseButton(buttonForGear(lastGear));\r\n        // press and store new gear\r\n        joystick->pressButton(button);\r\n        lastGear = pose.gear;\r\n      }\r\n\r\n      // upshift pressed\r\n      // pose.upshift ? joystick->pressButton(0) : joystick->releaseButton(0);\r\n\r\n      // downshift pressed\r\n      // pose.downshift ? joystick->pressButton(1) : joystick->releaseButton(1);\r\n\r\n      // clutch\r\n      pose.clutch ? joystick->pressButton(8) : joystick->releaseButton(8);\r\n\r\n      // e-brake\r\n      pose.ebrake ? joystick->pressButton(9) : joystick->releaseButton(9);\r\n      \r\n      break;\r\n  }\r\n\r\n  // update joystick state\r\n  joystick->sendState();\r\n}",
+    "metadata": {
+      "name": "updatePose",
+      "return_type": null,
+      "file_path": null,
+      "signature": "void updatePose(Pose)",
+      "type": null
+    },
+    "callers": [
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\main.cpp\\loop()",
+        "signature": "void loop()",
+        "name": "loop",
+        "content": "void loop() {\r\n  gearSensor.process();\r\n  Gear gear = gearSensor.getGear();\r\n\r\n  // if we have any new CAN bus data\r\n  if (can.newVehicleData() || gear != lastGear) {\r\n    Pose pose = can.pose;\r\n    pose.gear = gearSensor.getGear();\r\n\r\n    updatePose(pose);\r\n    lastPose = pose;\r\n  }\r\n\r\n  // if we have any telemetry updates to make\r\n  // if (SerialUSB.available())\r\n    // processTelemetry(SerialUSB.readStringUntil('\\n').c_str());\r\n\r\n  // can.updateDashboard();\r\n}"
+      }
+    ],
+    "callees": [
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\main.cpp\\buttonForGear(Gear)",
+        "signature": "uint8_t buttonForGear(Gear)",
+        "name": "buttonForGear",
+        "content": "uint8_t buttonForGear(Gear gear) {\r\n  return gear == gear == Gear::Reverse ? 8 : gear;\r\n}"
+      },
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\Joystick.h\\Joystick_\\pressButton(unsigned char)",
+        "signature": "void pressButton(unsigned char)",
+        "name": "pressButton",
+        "content": "void pressButton(unsigned char button) { setButton(button, 1); }"
+      },
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\Joystick.h\\Joystick_\\releaseButton(unsigned char)",
+        "signature": "void releaseButton(unsigned char)",
+        "name": "releaseButton",
+        "content": "void releaseButton(unsigned char button) { setButton(button, 0); }"
+      },
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\Joystick.h\\Joystick_\\sendState()",
+        "signature": "void sendState()",
+        "name": "sendState",
+        "content": "void sendState() {}"
+      },
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\Joystick.h\\Joystick_\\setXAxis(int)",
+        "signature": "void setXAxis(int)",
+        "name": "setXAxis",
+        "content": "void setXAxis(int value) { _xAxis = value; }"
+      },
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\Joystick.h\\Joystick_\\setYAxis(int)",
+        "signature": "void setYAxis(int)",
+        "name": "setYAxis",
+        "content": "void setYAxis(int value) { _yAxis = value; }"
+      },
+      {
+        "id": "E:\\Code\\LAB\\akautauto\\dataset_1\\Joystick.h\\Joystick_\\setZAxis(int)",
+        "signature": "void setZAxis(int)",
+        "name": "setZAxis",
+        "content": "void setZAxis(int value) { _zAxis = value; }"
+      }
+    ],
+    "similar_functions": [],
+    "error": null
+  },
+  "test_driver": "// Test 1: Xbox mode (empty case)\nEmulationMode mode = EmulationMode::Xbox;\nJoystick* joystick = new Joystick();\nGear lastGear = Gear::Neutral;\nPose pose1;\npose1.steering = 0;\npose1.accelerator = 0;\npose1.brakes = 0;\npose1.gear = Gear::Neutral;\npose1.clutch = false;\npose1.ebrake = false;\nupdatePose(pose1);\n\n// Test 2: PC mode with gear change\nmode = EmulationMode::PC;\nlastGear = Gear::Neutral;\nPose pose2;\npose2.steering = 100;\npose2.accelerator = 50;\npose2.brakes = 25;\npose2.gear = Gear::First;\npose2.clutch = true;\npose2.ebrake = false;\nupdatePose(pose2);\n\n// Test 3: PC mode without gear change\nlastGear = Gear::First;\nPose pose3;\npose3.steering = -100;\npose3.accelerator = 100;\npose3.brakes = 0;\npose3.gear = Gear::First;\npose3.clutch = false;\npose3.ebrake = true;\nupdatePose(pose3);\n\n// Test 4: PC mode with reverse gear\nlastGear = Gear::Neutral;\nPose pose4;\npose4.steering = 50;\npose4.accelerator = 75;\npose4.brakes = 10;\npose4.gear = Gear::Reverse;\npose4.clutch = true;\npose4.ebrake = true;\nupdatePose(pose4);\n\n// Test 5: PC mode with different gear and no clutch/ebrake\nlastGear = Gear::Second;\nPose pose5;\npose5.steering = 0;\npose5.accelerator = 25;\npose5.brakes = 100;\npose5.gear = Gear::Third;\npose5.clutch = false;\npose5.ebrake = false;\nupdatePose(pose5);",
+  "reasoning": "Let me analyze this step by step:\n\n1. **Method signature understanding**: The method is `void updatePose(Pose pose)` - it takes a `Pose` object by value and returns void.\n\n2. **Parameters and types**: The method has one parameter of type `Pose`. Based on the implementation, `Pose` appears to be a struct/class containing:\n   - `steering` (used in setXAxis)\n   - `accelerator` (used in setYAxis calculation)\n   - `brakes` (used in setZAxis)\n   - `gear` (used in gear switching logic)\n   - `clutch` (boolean-like, used in button 8)\n   - `ebrake` (boolean-like, used in button 9)\n\n3. **Method type**: This appears to be a non-static member function based on the usage of `mode`, `joystick`, and `lastGear` member variables.\n\n4. **Object instantiation**: Since this is a member function, we need to create an object of the containing class. The context shows `mode`, `joystick`, and `lastGear` as member variables. We need to initialize these:\n   - `mode` should be set to `EmulationMode::PC` to execute the main logic\n   - `joystick` should be a valid pointer to a joystick object\n   - `lastGear` should be initialized to some gear value\n\n5. **Test input generation for coverage**:\n   - Need to test both `EmulationMode::Xbox` and `EmulationMode::PC` modes\n   - For PC mode, need to test:\n     - Gear change scenario (`pose.gear != lastGear`)\n     - No gear change scenario (`pose.gear == lastGear`)\n     - Different boolean combinations for clutch and ebrake\n     - Various steering, accelerator, and brake values\n\n6. **Method calls**: Call `updatePose` with different Pose objects to cover all branches.",
+  "mock_strategy": "No dependencies identified - direct function call",
+  "validation_passed": true,
+  "metadata": {
+    "mode": "unit",
+    "model": "deepseek",
+    "generation_time": 31.543509244918823,
+    "complexity_score": 6.8
+  },
+  "error": null,
+  "timestamp": "2025-11-03 21:04:14"
+}
